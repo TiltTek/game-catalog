@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d6a7dff433ea5c6a25464f798b6bd4b691e86139ad36627be5bf83ca52575846 -->
+<!-- phil-dev source-sha256=dc3080032e92a2efda6f5692ae49f31a718436a06b1cd89e7d165782671ab8a0 -->
 # Import de collection
 
 Un membre importe sa collection depuis le fichier qu'il exporte d'un autre catalogue. L'import lit le fichier, y trouve
@@ -23,14 +23,15 @@ $import->file->errors; // the rows left out, with their line and why
 ## Le fichier
 
 Un CSV selon la RFC 4180 : une ligne d'en-tête d'abord, en UTF-8 avec ou sans marque d'ordre des octets, des champs
-entre `"` quand ils contiennent le délimiteur, un guillemet ou un saut de ligne. `Columns` dit quelles colonnes sont
-lues, d'après leur en-tête, apparié sans égard à la casse et sans les espaces autour :
+entre `"` quand ils contiennent le délimiteur, un guillemet ou un saut de ligne ; les lignes finissent par CRLF, LF ou
+CR. `Columns` dit quelles colonnes sont lues, d'après leur en-tête, apparié sans égard à la casse et sans les espaces
+autour :
 
 | Colonne | Lue comme |
 |---|---|
 | L'identifiant | Un identifiant de la base, obligatoire |
 | La base, ou une seule base pour le fichier | `boardgamegeek`, `rpggeek` ou `wikidata` |
-| Chaque colonne de statut | `1`, `yes`, `true` ou `x` donnent le statut ; `0`, `no`, `false` ou le vide ne le donnent pas |
+| Chaque colonne de statut | `1`, `yes`, `y`, `oui`, `o`, `true` ou `x` donnent le statut ; `0`, `no`, `n`, `non`, `false` ou le vide ne le donnent pas |
 | La priorité | La priorité d'un souhait, de 1 à 5 |
 | Les parties | Les parties jouées, de 0 à 100 000 |
 
@@ -52,13 +53,18 @@ Le fichier est téléversé par un membre et personne ne l'a vérifié : `Limits
 | `errors` | 100 | Les erreurs de ligne suivantes sont comptées dans `moreErrors`, pas gardées |
 
 Un fichier qui n'est pas en UTF-8, n'a pas d'en-tête ou n'a pas une colonne obligatoire lève `InvalidCollectionFile`.
-Une ligne qui ne peut pas être lue — un identifiant hors de sa forme, un statut qui n'est ni oui ni non, une priorité
-ou des parties hors des bornes, un jeu déjà présent sur une ligne antérieure — est écartée avec son numéro, l'en-tête
-étant la ligne 1, et le lecteur continue.
+Une ligne qui ne peut pas être lue — un identifiant hors de sa forme, un statut qui n'est ni oui ni non, une priorité ou
+des parties hors des bornes, une cellule manquante parmi les colonnes lues, une cellule remplie au-delà de l'en-tête —
+est écartée avec son numéro, l'en-tête étant la ligne 1, et le lecteur continue. Un jeu sur deux lignes n'est pas une
+erreur : un membre peut en posséder deux exemplaires.
 
 ## Trouver les jeux
 
 `CollectionImporter::import()` trouve l'entrée de chaque ligne par son identifiant. Il importe les jeux de rôle, sauf
 si on lui donne d'autres `GameKind` ; une entrée masquée ou absente du catalogue va dans `unmatched`, une entrée d'un
-autre genre dans `otherKinds`, et une entrée déjà importée d'une ligne antérieure — le même jeu sous un autre
-identifiant — est comptée dans `duplicates`.
+autre genre dans `otherKinds`, chaque identifiant une fois.
+
+Les lignes d'une même entrée — deux exemplaires d'un jeu, ou le même jeu sous deux identifiants — font un seul élément,
+et celles qui suivent la première sont comptées dans `duplicates`. L'élément a tous les statuts que donnent ses lignes,
+la plus haute priorité et le plus grand nombre de parties. Quand un exemplaire a été vendu et qu'un autre est encore
+possédé, le jeu est possédé.

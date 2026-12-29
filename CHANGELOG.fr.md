@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=024da171ca9fb99f86a58205905734fe8f7b293806b137f01593f4e690c07297 -->
+<!-- phil-dev source-sha256=d63849c4c63647bb1529518fdffe0c0d163dadc996065ba6420e08c2518a2117 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,23 @@
 Tous les changements notables de `tilttek/game-catalog` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.1.2-alpha - 2026-12-29
+
+### Corrigé
+
+- `Import\CollectionReader` lisait un fichier dont les lignes finissent par un retour chariot seul, comme certains
+  tableurs l'écrivent, comme un en-tête sans rangée, et sans erreur : une importation synchronisée passait alors toute la
+  collection à « possédé auparavant ». Un fichier qui mélange ses fins de ligne ne perd plus de rangées non plus.
+- Un statut est aussi `y`, `oui`, `o`, `n` ou `non` : les rangées d'une collection remplie en français étaient refusées
+  une par une.
+- Une rangée qui s'arrête avant la dernière colonne lue est écartée avec sa raison, au lieu d'être lue comme si les
+  statuts absents étaient non ; une rangée qui contient quelque chose au-delà de la dernière colonne de l'en-tête aussi.
+- Un jeu sur deux rangées n'est plus une erreur : un membre peut en posséder deux exemplaires, et cette erreur retenait
+  la synchronisation de toute la collection. `Import\CollectionImporter` fait un seul élément des rangées d'un jeu, avec
+  tous les statuts qu'elles donnent, la plus haute priorité et le plus grand nombre de parties, alors qu'il ne gardait
+  que la première. Un jeu vendu dans un exemplaire et possédé dans un autre est possédé.
+- `CollectionImport::$unmatched` et `$otherKinds` nomment chaque identifiant une fois.
 
 ## 0.1.1-alpha - 2026-12-26
 

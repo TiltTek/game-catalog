@@ -22,14 +22,14 @@ $import->file->errors; // the rows left out, with their line and why
 ## The file
 
 CSV after RFC 4180: a header row first, UTF-8 with or without its byte order mark, fields quoted with `"` when they
-hold the delimiter, a quote or a line break. `Columns` says which columns are read, by their header, matched without
-case and without the spaces around them:
+hold the delimiter, a quote or a line break; the lines end with CRLF, LF or CR. `Columns` says which columns are read,
+by their header, matched without case and without the spaces around them:
 
 | Column | Read as |
 |---|---|
 | The identifier | An identifier of the database, required |
 | The database, or one database for the file | `boardgamegeek`, `rpggeek` or `wikidata` |
-| Each status column | `1`, `yes`, `true` or `x` give the status; `0`, `no`, `false` or empty do not |
+| Each status column | `1`, `yes`, `y`, `oui`, `o`, `true` or `x` give the status; `0`, `no`, `n`, `non`, `false` or empty do not |
 | The priority | A wish's priority, 1 to 5 |
 | The plays | The games played, 0 to 100 000 |
 
@@ -51,12 +51,16 @@ The file is uploaded by a member and nobody checked it: `Limits` bounds it.
 | `errors` | 100 | Further row errors are counted in `moreErrors`, not kept |
 
 A file that is not UTF-8, has no header, or lacks a required column raises `InvalidCollectionFile`. A row that cannot
-be read — an identifier out of its shape, a status that is neither yes nor no, a priority or plays out of bounds, a
-game already on an earlier row — is left out with its line, the header being line 1, and the reader goes on.
+be read — an identifier out of its shape, a status that is neither yes nor no, a priority or plays out of bounds, no cell
+for one of the columns read, a cell filled beyond the header — is left out with its line, the header being line 1, and
+the reader goes on. A game on two rows is no error: a member may own two copies of it.
 
 ## Finding the games
 
 `CollectionImporter::import()` finds each row's entry by its identifier. It imports the role-playing games, unless
 given other `GameKind`s; an entry hidden or not in the catalogue goes to `unmatched`, an entry of another kind to
-`otherKinds`, and an entry already imported from an earlier row — the same game under another identifier — is
-counted in `duplicates`.
+`otherKinds`, each identifier once.
+
+The rows of one entry — two copies of a game, or the same game under two identifiers — make one item, and those after the
+first are counted in `duplicates`. The item has every status its rows give, the highest priority and the most plays. When
+one copy was sold and another is still owned, the game is owned.

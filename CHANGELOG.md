@@ -6,6 +6,22 @@ All notable changes to `tilttek/game-catalog` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## 0.1.2-alpha - 2026-12-29
+
+### Fixed
+
+- `Import\CollectionReader` read a file whose lines end with a carriage return alone, as some spreadsheets write it, as
+  a header without rows, and without an error: a synchronized import then moved the whole collection to previously
+  owned. A file that mixes its line ends no longer loses rows either.
+- A status is also `y`, `oui`, `o`, `n` or `non`: the rows of a collection filled in French were refused one by one.
+- A row that stops before the last column read is left out with its reason, instead of being read as if the missing
+  statuses were no; so is a row with something beyond the last column of the header.
+- A game on two rows is no longer an error: a member may own two copies of it, and that error held back the
+  synchronization of the whole collection. `Import\CollectionImporter` makes one item of the rows of a game, with every
+  status they give, the highest priority and the most plays, where it kept the first row alone. A game sold in one copy
+  and owned in another is owned.
+- `CollectionImport::$unmatched` and `$otherKinds` name each identifier once.
+
 ## 0.1.1-alpha - 2026-12-26
 
 ### Security
