@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d63849c4c63647bb1529518fdffe0c0d163dadc996065ba6420e08c2518a2117 -->
+<!-- phil-dev source-sha256=c8dbe7e6d57863b0eb2986f0f911a27cf70ba5a8c122506bac827d4ad9e35dba -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `tilttek/game-catalog` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.1.3-alpha - 2027-01-01
+
+### Corrigé
+
+- `Import\CollectionReader` prenait les lignes qui suivent un guillemet jamais fermé pour le texte de sa cellule, sans
+  erreur : un import synchronisé passait alors ces jeux à « déjà possédé » et retirait leur offre d'échange. Le fichier
+  est refusé par `InvalidCollectionFile`, qui nomme la ligne du guillemet.
+- Une ligne dont une cellule entre guillemets est suivie de texte est écartée avec sa raison : un guillemet laissé ouvert,
+  puis fermé par celui d'une ligne suivante, avalait les lignes entre les deux. Un import synchronisé ne retire rien quand
+  une ligne est écartée.
 
 ## 0.1.2-alpha - 2026-12-29
 
